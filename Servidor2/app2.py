@@ -12,7 +12,12 @@ conexion = mysql.connector.connect(
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    cursor = conexion.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM curriculums")
+    curriculums = cursor.fetchall()
+    cursor.close()
+    conexion.commit()
+    return render_template("index.html", curriculums=curriculums)
     
 
 @app.route("/agregar", methods=["POST"])
@@ -24,7 +29,7 @@ def agregar():
 
     cursor = conexion.cursor()
     cursor.execute(
-        "INSERT INTO informacion (nombre, correo, formacion,experiencia) VALUES (%s, %s, %s,%s)",
+        "INSERT INTO curriculums (nombre, correo, formacion,experiencia) VALUES (%s, %s, %s,%s)",
         (nombre, correo, formacion,experiencia)
     )
     conexion.commit() # Guarda permanentemente los cambios realizados en la base de datos.
